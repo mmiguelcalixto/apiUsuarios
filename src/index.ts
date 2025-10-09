@@ -34,16 +34,16 @@ app.post("/usuarios", (req, res) => {
 	const user: User = req.body
 
 	if (!user.id || !user.name) {
-		res.status(400);
+		return res.status(400);
 	}
 
 	const userExists = users.find(u => u.id === user.id);
 
 	if (userExists) {
-		res.status(409);
+		return res.status(409).send("Usuário já existe");
 	}
 
-	users.push(user);
+	users.push({ ...user });
 
 	const json = JSON.stringify(users, null, 2);
 	fs.writeFileSync(dbFile, json, "utf-8");
@@ -53,15 +53,16 @@ app.post("/usuarios", (req, res) => {
 
 app.patch("/usuarios/:id", (req, res) => {
 	const id = req.params.id;
-	const user = users.filter(u => u.id === Number(id));
 	const data = req.body;
 
 	if (!data.id || !data.name) {
-		res.status(400);
+		return res.status(400);
 	}
 
+	const user = users.filter(u => u.id === Number(id));
+
 	if (user.length === 0) {
-		res.status(404).send("User not found");
+		return res.status(404).send("User not found");
 	}
 
 	const userIndex = users.findIndex(u => u.id === Number(id));
@@ -71,7 +72,7 @@ app.patch("/usuarios/:id", (req, res) => {
 	const json = JSON.stringify(users, null, 2);
 	fs.writeFileSync(dbFile, json, "utf-8");
 
-	res.status(200).send(user);
+	res.status(200).send(data);
 });
 
 app.delete("/usuarios/:id", (req, res) => {
@@ -79,7 +80,7 @@ app.delete("/usuarios/:id", (req, res) => {
 	const user = users.filter(u => u.id === Number(id));
 
 	if (user.length === 0) {
-		res.status(404).send("User not found");
+		return res.status(404).send("User not found");
 	}
 
 	const userIndex = users.findIndex(u => u.id === Number(id));
